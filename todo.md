@@ -3,4 +3,4 @@
 - [ ] add custom (user-defined) tags per game
   - (by default the tag is not present)
 
-- [ ] filter by last played, playtime.
+- [ ] add folder scanning to add games
