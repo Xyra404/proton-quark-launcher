@@ -120,6 +120,10 @@ jobs:
           "$APPIMAGE" --appimage-extract
           rm "$APPIMAGE"
 
+          # Extraction leaves AppDir entries private to the runner user;
+          # appimagetool requires directories and files to be readable by users.
+          chmod -R a+rX squashfs-root
+
           find squashfs-root \( \
             -path "*/libwayland-client.so*" -o \
             -path "*/libwayland-cursor.so*" -o \
