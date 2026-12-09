@@ -81,6 +81,8 @@ Use the sidebar to create and manage collections. Open **Settings** to install o
 
 The launcher checks that the executable and selected Proton installation still exist before starting a game. Native Linux games must be executable files. If `umu-launcher` is not installed, Windows games use the raw Proton fallback and the app shows a status notice.
 
+For BepInEx-modded Windows games, the launcher starts Proton in the executable's folder and adds the `winhttp=n,b;version=n,b` Wine DLL overrides while preserving any existing `WINEDLLOVERRIDES`. For heavily modded games, especially Illusion titles, use a short installation path such as `~/Games/HS2/` or `~/Games/KK/` (or create a short symlink) to avoid Windows path-length limits.
+
 ## Project layout
 
 - `src/` contains the SvelteKit frontend and UI components.

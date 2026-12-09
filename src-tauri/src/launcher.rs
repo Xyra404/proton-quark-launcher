@@ -1,3 +1,4 @@
+use std::ffi::OsString;
 use std::fs::{self, File};
 use std::os::unix::fs::PermissionsExt;
 use std::os::unix::process::CommandExt;
@@ -111,6 +112,15 @@ fn sanitize_child_env(cmd: &mut Command) {
     ] {
         cmd.env_remove(var);
     }
+}
+
+fn append_bepinex_dll_overrides(existing: Option<OsString>) -> OsString {
+    let mut overrides = existing.unwrap_or_default();
+    if !overrides.is_empty() {
+        overrides.push(";");
+    }
+    overrides.push("winhttp=n,b;version=n,b");
+    overrides
 }
 
 // ─── Command ──────────────────────────────────────────────────────────────────
@@ -256,6 +266,18 @@ pub async fn launch_game(
         cmd.env(k, v);
     }
 
+    if game.platform == GamePlatform::Windows {
+        let working_dir = exe_path
+            .parent()
+            .filter(|path| !path.as_os_str().is_empty())
+            .unwrap_or_else(|| Path::new("."));
+        cmd.current_dir(working_dir);
+        cmd.env(
+            "WINEDLLOVERRIDES",
+            append_bepinex_dll_overrides(std::env::var_os("WINEDLLOVERRIDES")),
+        );
+    }
+
     if game.enable_mangohud {
         cmd.env("MANGOHUD", "1");
     }
@@ -383,4 +405,26 @@ pub async fn launch_game(
     let _ = save_games(&app, &games);
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::append_bepinex_dll_overrides;
+    use std::ffi::OsString;
+
+    #[test]
+    fn appends_bepinex_overrides_to_existing_wine_overrides() {
+        assert_eq!(
+            append_bepinex_dll_overrides(Some(OsString::from("d3d11=n,b"))),
+            OsString::from("d3d11=n,b;winhttp=n,b;version=n,b")
+        );
+    }
+
+    #[test]
+    fn sets_bepinex_overrides_when_none_exist() {
+        assert_eq!(
+            append_bepinex_dll_overrides(None),
+            OsString::from("winhttp=n,b;version=n,b")
+        );
+    }
 }
